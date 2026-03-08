@@ -11,23 +11,24 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  // connection URL is managed in prisma.config.ts
 }
 
 model Product {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id          String   @id @default(cuid())
   name        String
   slug        String   @unique(map: "product_slug_idx")
   category    String
-  images      String[]
+  images      String   // JSON string array
   brand       String
   description String
   stock       Int
-  price       Decimal  @default(0) @db.Decimal(12, 2)
-  rating      Decimal  @default(0) @db.Decimal(3, 2)
+  price       Float    @default(0)
+  rating      Float    @default(0)
   numReview   Int      @default(0)
   isFeatured  Boolean
   banner      String?
-  created_at  DateTime @default(now()) @db.Timestamp(6)
+  created_at  DateTime @default(now())
 }
 
 model User {
@@ -42,7 +43,7 @@ model User {
   sessions Session[]
   password String
 
-  createdAt DateTime @default(now()) @db.Timestamp(6)
+  createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 

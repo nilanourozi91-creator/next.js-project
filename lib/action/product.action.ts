@@ -58,7 +58,7 @@ export async function InsertProductAction(
       description: formData.get("description"),
       brand: formData.get("brand"),
       images: imagesUrl,
-      price: formData.get("price"),
+      price: Number(formData.get("price")),
       stock: formData.get("stock"),
       isFeatured: formData.get("isFeatured") === "true",
     });
@@ -71,10 +71,10 @@ export async function InsertProductAction(
         description: product.description,
         brand: product.brand,
 
-        price: product.price,
+        price: Number(product.price),
         stock: product.stock,
 
-        images: imagesUrl,
+        images: JSON.stringify(imagesUrl),
         isFeatured: product.isFeatured,
       },
     });
@@ -124,4 +124,30 @@ export async function deleteProduct(prevState: unknown, formdata: FormData) {
     console.log("something went wrong");
     return { success: false };
   }
+}
+
+
+//update prodect function 
+export async function updatepro(prevState:unknown,formData:any){
+ const id = formData.get('id') as string;
+ try{
+ await prisma.product.update({
+  where:{id},
+  data:{
+    name:formData.get('name') as string,
+    slug: formData.get('slug') as string,
+    category:formData.get('category') as string,
+    brand:formData.get('brand') as string,
+    price:Number(formData.get('price')) ,
+    description:formData.get('description') as string,
+    stock:Number(formData.get('stock')) ,
+    isFeatured: formData.get("isFeatured") === "true" ? true : false,
+  }
+ }
+);
+ return {message:"prodact updated"};
+}
+catch(error){
+    return {message:"somting went worng"};
+}
 }

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { searchProduct } from "@/lib/action/product.action";
 import Link from "next/link";
+import Update from "./update-form";
 import React, { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -109,7 +110,24 @@ function SearchForm({
                     </Dialog>
                   </TableCell>
                   <TableCell>
-                    <Button variant="outline">Update</Button>
+                    {/* <Button variant="outline">Update</Button>
+                     */}
+                     <Dialog>
+                      <DialogTrigger asChild>
+                            <Button variant="default">Update</Button>
+                      </DialogTrigger>
+                      <DialogContent className="w-{97vw} sm:max-w-lg mx:max-w-4xl lg:max-w-5xl ">
+                        <DialogHeader>
+                          <DialogTitle>Update a prodact</DialogTitle>
+                        </DialogHeader>
+                        <DialogDescription asChild>
+                            < Update prodact={product} />
+                        </DialogDescription>
+                        <DialogFooter>
+                          <DialogClose>Cancel</DialogClose>
+                        </DialogFooter>
+                      </DialogContent>
+                     </Dialog>
                   </TableCell>
                 </TableRow>
               ))}

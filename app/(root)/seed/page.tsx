@@ -9,7 +9,10 @@ async function Seed() {
   await prisma.verificationToken.deleteMany();
   await prisma.user.deleteMany();
   await prisma.product.createMany({
-    data: sampleData.products,
+    data: sampleData.products.map(product => ({
+      ...product,
+      images: JSON.stringify(product.images),
+    })),
   });
   await prisma.user.createMany({
     data: sampleData.users,
