@@ -10,6 +10,7 @@ export default async function AllProductPage() {
     ...product,
     price: Number(product.price),
     rating: Number(product.rating),
+    images: JSON.parse(product.images as string),
   }));
   return (
     <div className="w-full p-4">

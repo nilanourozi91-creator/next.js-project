@@ -1,7 +1,7 @@
 import ProductImages from "@/components/shared/products/product-image";
 import ProductPrice from "@/components/shared/products/product-price";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import Addtocart from "@/components/shared/add-to-cart";
 import { Card, CardContent } from "@/components/ui/card";
 import { getSingleProduct } from "@/lib/action/product.action";
 import { notFound } from "next/navigation";
@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 export default async function DetailsPage({
   params,
 }: {
+  const=getmycart=await getmycart();
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
@@ -64,7 +65,15 @@ export default async function DetailsPage({
                 </div>
                 {product.stock > 0 && (
                   <div className="w-full flex-center">
-                    <Button className="w-full">Add To Cart</Button>
+                    <Addtocart
+                     cart={getmycart}
+                    item={{
+                      Prodectid:product.id,
+                      name:product.name,
+                      sluge:product.slug,
+                      image:product.images![0],
+                      qty:1,
+                    }}/>
                   </div>
                 )}
               </CardContent>

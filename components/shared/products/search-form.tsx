@@ -76,7 +76,11 @@ function SearchForm({
             {data.products.length > 0 &&
               data.products.map((product) => (
                 <TableRow className="even:bg-gray-200 " key={product.id}>
-                  <TableCell>{product.name}</TableCell>
+                  <TableCell>
+                    <Link href={`/product/${product.slug}`} className="text-blue-600 hover:underline">
+                      {product.name}
+                    </Link>
+                  </TableCell>
                   <TableCell>{product.brand}</TableCell>
                   <TableCell>{product.price.toString()}</TableCell>
                   <TableCell>

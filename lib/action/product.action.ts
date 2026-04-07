@@ -7,6 +7,7 @@ import { convertToPlainObject } from "../utils";
 import { productInsertSchema } from "../validator";
 import path from "path";
 import { revalidatePath } from "next/cache";
+import { ZodError } from "zod";
 // import { redirect } from "next/navigation";
 
 // import { redirect } from "next/navigation";
@@ -16,13 +17,24 @@ export async function getLatestProducts() {
     take: PRODUCT_LIMIT ? Number(PRODUCT_LIMIT) : 4,
     orderBy: { created_at: "desc" },
   });
-  return convertToPlainObject(data);
+  const parsedData = data.map((product) => ({
+    ...product,
+    images: JSON.parse(product.images as string),
+  }));
+  return convertToPlainObject(parsedData);
 }
 // get single product by slug
 export async function getSingleProduct(slug: string) {
-  return await prisma.product.findFirst({
+  const product = await prisma.product.findFirst({
     where: { slug: slug },
   });
+  if (product) {
+    return {
+      ...product,
+      images: JSON.parse(product.images as string),
+    };
+  }
+  return null;
 }
 //
 export async function InsertProductAction(
@@ -51,14 +63,15 @@ export async function InsertProductAction(
       `/images/sample-products/${image1Name}`,
       `/images/sample-products/${image2Name}`,
     ];
+    const slug = (formData.get("slug") as string).toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
     const product = productInsertSchema.parse({
       name: formData.get("name"),
-      slug: formData.get("slug"),
+      slug: slug,
       category: formData.get("category"),
       description: formData.get("description"),
       brand: formData.get("brand"),
       images: imagesUrl,
-      price: Number(formData.get("price")),
+      price: formData.get("price"),
       stock: formData.get("stock"),
       isFeatured: formData.get("isFeatured") === "true",
     });
@@ -78,10 +91,15 @@ export async function InsertProductAction(
         isFeatured: product.isFeatured,
       },
     });
+    revalidatePath("/admin/allproduct");
+    revalidatePath("/");
     // url
     return { success: true, message: "product added success" };
     // return redirect("/");
   } catch (err) {
+    if (err instanceof ZodError) {
+      return { success: false, message: err.issues.map(e => e.message).join(', ') };
+    }
     return { success: false, message: "Product not added" };
   }
 }
@@ -106,6 +124,7 @@ export async function searchProduct(
     ...product,
     price: Number(product.price),
     rating: Number(product.rating),
+    images: JSON.parse(product.images as string),
   }));
   return { products: serializeProducts };
 }
@@ -117,8 +136,8 @@ export async function deleteProduct(prevState: unknown, formdata: FormData) {
     await prisma.product.delete({
       where: { id: id },
     });
-
-    return revalidatePath("admin/allproduct");
+    revalidatePath("/admin/allproduct");
+    revalidatePath("/");
     return { success: true };
   } catch (err) {
     console.log("something went wrong");

@@ -46,3 +46,22 @@ export const signUpValidationSchema = z
     message: "passwords not matched",
     path: ["confirmPassword"],
   });
+//  cartitmescama
+export const cartValidationSchoma=z.object({
+    Prodectid:z.string().min(3, 'the prodect must be at least three chacter'),
+     name:z.string().min(4, 'the prodect must be at least foure chacter'),
+     sluge:z.string().min(4, 'the prodect must be at least foure chacter'),
+     image:z.string().min(7, 'the img_url is required'),
+     qty:z.number().nonnegative( 'the img_url is required'),
+     price:currency
+});
+export const insertCartSchama=z.object({
+    items:z.array(cartValidationSchoma),
+    itemsPrise:currency,
+    totalPrise:currency,
+    shippingPrise:currency,
+    insertcartSchama:z.string().min(1,'adding some data to cart'),
+    userId:z.string().optional().nullable(),
+
+}); 
+

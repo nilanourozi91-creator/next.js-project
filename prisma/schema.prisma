@@ -38,7 +38,7 @@ model User {
   emailVerified DateTime?
   role          String    @default("user")
   image         String?
-
+   cart         cart[]
   accounts Account[]
   sessions Session[]
   password String
@@ -48,7 +48,7 @@ model User {
 }
 
 model Account {
-  userId            String
+  userId            String @uuid
   type              String
   provider          String
   providerAccountId String
@@ -84,4 +84,16 @@ model VerificationToken {
   expires    DateTime
 
   @@id([identifier, token])
+}
+
+model cart{
+  id @id @default(dbgenerated('gen_random_uuid()')) @db.gen_random_uuid
+  items JSON[] @default([])
+  totaleproce decimal   @db.decimal(12,2)
+  itemsPrice decimal   @db.decimal(12,2)
+  shippingprice decimal @db.decimal(12,2)
+  textprice decimal @db.decimal(12,2)
+  userid string?@db.gen_random_uuid
+  created_at DateTime @default(now()) @db.timestamp(6)
+  user user[] @relation(fields:[userId], references[id])
 }
